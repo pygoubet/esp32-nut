@@ -765,7 +765,7 @@ void WebConfigServer::handleSetNotifications() {
 }
 
 void WebConfigServer::handleNotificationsTestSmtp() {
-    NotificationSettings s = notifications_settings_store.load();
+    NotificationsSettings s = notifications_settings_store.load();
     if (s.smtp_server.isEmpty() || s.smtp_email_from.isEmpty() || s.smtp_email_to.isEmpty()) {
         server.send(400, "application/json", "{\"error\":\"SMTP server, sender, and recipient are required\"}"); return;
     }
