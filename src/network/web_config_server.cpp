@@ -132,7 +132,7 @@ void WebConfigServer::begin(bool isAPMode) {
     server.on("/api/time", HTTP_POST, guarded([this]() { handleSetTime(); }));
     server.on("/api/notifications", HTTP_GET, guarded([this]() { handleGetNotifications(); }));
     server.on("/api/notifications", HTTP_POST, guarded([this]() { handleSetNotifcations(); }));
-    server.on("/api/notifications/smtptest", HTTP_POST, guarded([this]() { handleNotifcationsTestSmtp(); }));
+    server.on("/api/notifications/smtptest", HTTP_POST, guarded([this]() { handleNotificationsTestSmtp(); }));
     server.on("/api/logs", HTTP_GET, guarded([this]() { handleLogs(); }));
     server.on("/api/config", HTTP_GET, guarded([this]() { handleGetConfig(); }));
     server.on("/api/ups-vars", HTTP_GET, guarded([this]() { handleUpsVars(); }));
@@ -717,7 +717,7 @@ void WebConfigServer::handleSetTime() {
 }
 
 void WebConfigServer::handleGetNotifications() {
-    NotificationsSettings s = notifications_store.load();
+    NotificationsSettings s = notifications_settings_store.load();
     JsonDocument doc;
     doc["enabled"] = s.enabled;
     doc["on_power_lost"] = s.on_power_lost;
@@ -757,15 +757,15 @@ void WebConfigServer::handleSetNotifcations() {
     s.smtp_password = doc["smtp_password"] | "";
     s.smtp_email_from = doc["smtp_email_from"] | "";
     s.smtp_email_to = doc["smtp_email_to"] | "";
-    if (!notifications_store.save(s)) {
+    if (!notifications_settings_store.save(s)) {
         server.send(500, "application/json", "{\"error\":\"Failed to save settings\"}");
         return;
     }
     server.send(200, "application/json", "{\"success\":true}");
 }
 
-void WebConfigServer::handleNotifcationsTestSmtp() {
-    NotificationSettings s = notifications_store.load();
+void WebConfigServer::handleNotificationsTestSmtp() {
+    NotificationSettings s = notifications_settings_store.load();
     if (s.smtp_server.isEmpty() || s.smtp_email_from.isEmpty() || s.smtp_email_to.isEmpty()) {
         server.send(400, "application/json", "{\"error\":\"SMTP server, sender, and recipient are required\"}"); return;
     }

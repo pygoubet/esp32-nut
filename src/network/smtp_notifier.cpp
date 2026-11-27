@@ -1,7 +1,7 @@
 #include "network/smtp_notifier.h"
 #include <ESP_Mail_Client.h>
-struct SmtpPayload { MailgunSettings s; String subject, body; };
-void SmtpNotifier::sendAsync(const MailgunSettings& s,const String& subject,const String& body) {
+struct SmtpPayload { NotificationsSettings s; String subject, body; };
+void SmtpNotifier::sendAsync(const NotificationsSettings& s,const String& subject,const String& body) {
     if (s.smtp_server.isEmpty() || s.smtp_email_from.isEmpty() || s.smtp_email_to.isEmpty())
         return;
 
