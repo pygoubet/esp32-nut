@@ -106,10 +106,10 @@ private:
     NtpClock* ntp_clock = nullptr;
     void handleGetTime();
     void handleSetTime();
-    NotificationsSettingsStore notifications_store;
+    NotificationsSettingsStore notifications_settings_store;
     void handleGetNotifications();
     void handleSetNotifications();
-    void handleNotifcationsTestSmtp();
+    void handleNotificationsTestSmtp();
 
     void handleConnect();
     void handleLogs();
