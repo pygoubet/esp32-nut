@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        env: [esp32-s3-standard, arduino-nano-esp32, esp32-p4-eth, esp32-p4-eth-v1]
+        env: [esp32-s3-standard]
 
     steps:
       - name: Checkout code
@@ -174,3 +174,21 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site
           keep_files: true
+
+  cleanup:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep only the 5 most recent Release workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/workflows/release.yml/runs?per_page=100" \
+            --jq '.workflow_runs | sort_by(.created_at) | reverse | .[5:] | .[].id' | \
+          while read -r run_id; do
+            echo "Deleting old workflow run $run_id"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$run_id"
+          done
