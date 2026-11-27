@@ -363,7 +363,7 @@ void loop() {
     static bool startup_notification_checked = false;
     if (!startup_notification_checked && network_mgr.isConnected()) {
         startup_notification_checked = true;
-        NotificationsSettings ns = mailgun_settings_store.load();
+        NotificationsSettings ns = natifications_settings_store.load();
         if (ns.enabled && ns.smtp_enabled && ns.on_startup) {
             const String subject="ESP32-NUT started", body="The ESP32-NUT UPS monitor has started and network connectivity is ready.";
             SmtpNotifier::sendAsync(mg,subject,body);
@@ -379,7 +379,7 @@ void loop() {
         String current_power_state = on_battery ? "OB" : (online ? "OL" : "");
         if (current_power_state.length() > 0 && previous_power_state.length() > 0 &&
             current_power_state != previous_power_state && network_mgr.isConnected()) {
-            MailgunSettings ns = mailgun_settings_store.load();
+            NotificationsSettings ns = natifications_settings_store.load();
             String subject, body;
             bool selected=false;
             if (current_power_state == "OB" && ns.on_power_lost) {
@@ -393,7 +393,7 @@ void loop() {
                 selected=true;
             }
             if (selected && ns.enabled && ns.smtp_enabled) {
-                SmtpNotifier::sendAsync(mg,subject,body);
+                SmtpNotifier::sendAsync(ns,subject,body);
             }
         }
         if (current_power_state.length() > 0) previous_power_state = current_power_state;

@@ -3,7 +3,7 @@
 static constexpr const char* NVS_NS = "notifications";
 
 NotificationsSettings NotificationsSettingsStore::load() {
-    MailgunSettings s;
+    NotificationsSettings s;
     Preferences p;
     if (p.begin(NVS_NS,true)) {
         s.enabled=p.getBool("enabled",false);
@@ -22,7 +22,7 @@ NotificationsSettings NotificationsSettingsStore::load() {
     } return s; 
 }
 
-bool NotificationsSettingsStore::save(const MailgunSettings& s) {
+bool NotificationsSettingsStore::save(const NotificationsSettings& s) {
     Preferences p;
     if (!p.begin(NVS_NS,false)) return false;
 
