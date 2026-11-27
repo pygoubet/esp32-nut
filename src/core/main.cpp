@@ -51,7 +51,7 @@ static LogDispatcher log_dispatcher;
 static UpdateService update_service;
 static SyslogOutput syslog_output;
 static LogSettingsStore log_settings_store;
-static NotificationsSettingsStore notifications_store;
+static NotificationsSettingsStore notifications_settings_store;
 
 // Network time and time zone of Board Settings (US-117, ADR 0009), NVS "time"
 static TimeSettingsStore time_settings_store;
