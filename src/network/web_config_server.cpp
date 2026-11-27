@@ -131,7 +131,7 @@ void WebConfigServer::begin(bool isAPMode) {
     server.on("/api/time", HTTP_GET, guarded([this]() { handleGetTime(); }));
     server.on("/api/time", HTTP_POST, guarded([this]() { handleSetTime(); }));
     server.on("/api/notifications", HTTP_GET, guarded([this]() { handleGetNotifications(); }));
-    server.on("/api/notifications", HTTP_POST, guarded([this]() { handleSetNotifcations(); }));
+    server.on("/api/notifications", HTTP_POST, guarded([this]() { handleSetNotifications(); }));
     server.on("/api/notifications/smtptest", HTTP_POST, guarded([this]() { handleNotificationsTestSmtp(); }));
     server.on("/api/logs", HTTP_GET, guarded([this]() { handleLogs(); }));
     server.on("/api/config", HTTP_GET, guarded([this]() { handleGetConfig(); }));
@@ -737,7 +737,7 @@ void WebConfigServer::handleGetNotifications() {
     server.send(200, "application/json", body);
 }
 
-void WebConfigServer::handleSetNotifcations() {
+void WebConfigServer::handleSetNotifications() {
     if (!requireJson()) return;
     JsonDocument doc;
     if (!server.hasArg("plain") || deserializeJson(doc, server.arg("plain"))) {
