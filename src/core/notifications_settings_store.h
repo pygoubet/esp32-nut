@@ -5,7 +5,7 @@
 
 struct NotificationsSettings {
     bool on_battery = true;
-    bool on_power_back = true;
+    bool back_online = true;
     bool on_startup = false;
     bool smtp_enabled = false;
     String smtp_server = "";
