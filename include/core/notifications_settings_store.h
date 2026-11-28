@@ -4,8 +4,7 @@
 #include <Arduino.h>
 
 struct NotificationsSettings {
-    bool enabled = false;
-    bool on_power_lost = true;
+    bool on_battery = true;
     bool on_power_back = true;
     bool on_startup = false;
     bool smtp_enabled = false;

@@ -719,9 +719,8 @@ void WebConfigServer::handleSetTime() {
 void WebConfigServer::handleGetNotifications() {
     NotificationsSettings s = notifications_settings_store.load();
     JsonDocument doc;
-    doc["enabled"] = s.enabled;
-    doc["on_power_lost"] = s.on_power_lost;
-    doc["on_power_back"] = s.on_power_back;
+    doc["on_battery"] = s.on_battery;
+    doc["back_online"] = s.back_online;
     doc["on_startup"] = s.on_startup;
     doc["smtp_enabled"] = s.smtp_enabled;
     doc["smtp_server"] = s.smtp_server;
@@ -745,9 +744,8 @@ void WebConfigServer::handleSetNotifications() {
         return;
     }
     NotificationsSettings s;
-    s.enabled = doc["enabled"] | false;
-    s.on_power_lost = doc["on_power_lost"] | false;
-    s.on_power_back = doc["on_power_back"] | false;
+    s.on_battery = doc["on_battery"] | false;
+    s.back_online = doc["back_online"] | false;
     s.on_startup = doc["on_startup"] | false;
     s.smtp_enabled = doc["smtp_enabled"] | false;
     s.smtp_server = doc["smtp_server"] | "";

@@ -4721,8 +4721,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const data = await response.json();
                     if (!data || typeof data !== 'object' || notificationDirty || notificationSaving) return;
-                    renderNotificationSwitch('notifications-on-battery', data.on_power_lost);
-                    renderNotificationSwitch('notifications-back-online', data.on_power_back);
+                    renderNotificationSwitch('notifications-on-battery', data.on_battery);
+                    renderNotificationSwitch('notifications-back-online', data.back_online);
                     renderNotificationSwitch('notifications-startup', data.on_startup);
                     renderNotificationSwitch('smtp-enabled', data.smtp_enabled);
                     N('smtp-server').value = data.smtp_server || '';
@@ -4746,13 +4746,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     N('smtp-port').focus();
                     return null;
                 }
-                const onPowerLost = N('notifications-on-battery').checked;
-                const onPowerBack = N('notifications-back-online').checked;
+                const onBattery = N('notifications-on-battery').checked;
+                const backOnline = N('notifications-back-online').checked;
                 const onStartup = N('notifications-startup').checked;
                 return {
-                    enabled: onPowerLost || onPowerBack || onStartup,
-                    on_power_lost: onPowerLost,
-                    on_power_back: onPowerBack,
+                    on_battery: onBattery,
+                    back_online: backOnline,
                     on_startup: onStartup,
                     smtp_enabled: N('smtp-enabled').checked,
                     smtp_server: N('smtp-server').value.trim(),

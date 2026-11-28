@@ -6,9 +6,8 @@ NotificationsSettings NotificationsSettingsStore::load() {
     NotificationsSettings s;
     Preferences p;
     if (p.begin(NVS_NS,true)) {
-        s.enabled=p.getBool("enabled",false);
-        s.on_power_lost=p.getBool("ev_lost",true);
-        s.on_power_back=p.getBool("ev_back",true);
+        s.on_battery=p.getBool("ev_battery",true);
+        s.back_online=p.getBool("ev_online",true);
         s.on_startup=p.getBool("ev_start",false);
         s.smtp_enabled=p.getBool("smtp_on",false);
         s.smtp_server=p.getString("smtp_host","");
@@ -26,9 +25,8 @@ bool NotificationsSettingsStore::save(const NotificationsSettings& s) {
     Preferences p;
     if (!p.begin(NVS_NS,false)) return false;
 
-    p.putBool("enabled",s.enabled);
-    p.putBool("ev_lost",s.on_power_lost);
-    p.putBool("ev_back",s.on_power_back);
+    p.putBool("ev_battery",s.on_battery);
+    p.putBool("ev_online",s.back_online);
     p.putBool("ev_start",s.on_startup);
     p.putBool("smtp_on",s.smtp_enabled);
     p.putString("smtp_host",s.smtp_server);
