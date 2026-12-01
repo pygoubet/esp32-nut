@@ -2,6 +2,9 @@ name: Native QX tests
 
 # Runs the native QX protocol test suites (test_qx_*) on an Ubuntu runner.
 # The native environment uses the system GCC on Linux (no MinGW toolchain).
+#
+# Can also be triggered manually from the Actions tab ("Run workflow"):
+# the test_filter input lets you run any subset of the native suites.
 
 on:
   push:
@@ -11,6 +14,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      test_filter:
+        description: 'Test filter passed to pio test (default: all test_qx_* suites)'
+        required: false
+        default: 'test_qx_*'
 
 permissions:
   contents: read
@@ -51,4 +59,4 @@ jobs:
           pip install platformio
 
       - name: Run QX native tests
-        run: pio test -e native -f "test_qx_*"
+        run: pio test -e native -f "${{ inputs.test_filter || 'test_qx_*' }}"
