@@ -2059,9 +2059,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elStatus) elStatus.innerText = data['ups.status'] || '--';
 
         if (elCharge) {
-            const charge = data['battery.charge'] || 0;
-            elCharge.innerText = charge;
-            if (barCharge) barCharge.style.width = `${charge}%`;
+            const charge = data['battery.charge'];
+            elCharge.innerText = charge ?? '--';
+            if (barCharge) barCharge.style.width = `${charge ?? 0}%`;
         }
 
         if (elLoad) {
@@ -3185,6 +3185,77 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Clock row of the sidebar, from "time" of /api/system-status: green when the board has the
+    // network time and a zone other than UTC, amber when the time is missing or the zone is still
+    // UTC (what a full erase leaves, and why the times in the logs look wrong). No "time"
+    // (older firmware) shows "--". A click opens the Time settings
+    function renderTime(data) {
+        const lbl = document.getElementById('lbl-time');
+        const ind = document.getElementById('ind-time');
+        const item = document.getElementById('status-time');
+        if (!lbl || !ind || !item) return;
+        const t = data && data.time;
+        let text = 'Time: --';
+        let cls = 'off';
+        let title = '';
+        if (t && t.synced === true && typeof t.local === 'string') {
+            const zone = typeof t.zone === 'string' && t.zone !== '' ? t.zone : 'UTC';
+            text = 'Time: ' + t.local + (t.abbr ? ' ' + t.abbr : '');
+            if (zone === 'UTC') {
+                cls = 'warning';
+                title = 'The time zone is UTC. Click to choose yours in the Time settings.';
+            } else {
+                cls = 'success';
+                title = 'Board time in ' + zone + '. Click to open the Time settings.';
+            }
+        } else if (t) {
+            text = 'Time: not synced';
+            cls = 'warning';
+            title = 'The board has no network time (NTP off, no internet, or still starting). The times in the logs need it. Click to open the Time settings.';
+        }
+        lbl.textContent = text;
+        ind.className = 'status-indicator ' + cls;
+        if (title) item.title = title;
+        else item.removeAttribute('title');
+    }
+
+    const statusTime = document.getElementById('status-time');
+    if (statusTime) {
+        // Stops the scroll of the last click, if it is still running
+        let stopTimeScroll = null;
+        const openTimeSettings = () => {
+            if (stopTimeScroll) stopTimeScroll();
+            const tab = document.querySelector('.tab[data-target="board"]');
+            if (tab) tab.click();
+            // The Board page fills in as its data arrives and the layout moves: scroll to the Time
+            // section a few times, and stop as soon as the user does something (wheel, touch,
+            // mouse button, also on the scrollbar, or a key such as PageDown). The listeners start
+            // after the current event, so the click or the Enter that opened the settings does
+            // not stop it, and are removed with the last scroll
+            const userEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+            const timers = [];
+            const stop = () => {
+                timers.forEach(clearTimeout);
+                userEvents.forEach(ev => window.removeEventListener(ev, stop, true));
+                stopTimeScroll = null;
+            };
+            timers.push(setTimeout(() => {
+                userEvents.forEach(ev => window.addEventListener(ev, stop, { capture: true, passive: true }));
+            }, 0));
+            const delays = [150, 900, 2200];
+            delays.forEach((ms, i) => timers.push(setTimeout(() => {
+                const section = document.getElementById('time-section');
+                if (section) section.scrollIntoView({ block: 'start' });
+                if (i === delays.length - 1) stop();
+            }, ms)));
+            stopTimeScroll = stop;
+        };
+        statusTime.addEventListener('click', openTimeSettings);
+        statusTime.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTimeSettings(); }
+        });
+    }
+
     let statusInFlight = false;
     // "Ethernet" on boards without Wi-Fi, from /api/system-status (US-092)
     let networkLabel = 'Wi-Fi';
@@ -3220,6 +3291,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             renderDiagnostics(data);
             renderUptime(data);
+            renderTime(data);
             checkFirmwareRelease();
             renderNetworkStatus(data.network);
 
@@ -3262,6 +3334,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (lblUps) lblUps.textContent = 'UPS: Offline';
             if (indUps) indUps.className = 'status-indicator danger';
             renderUptime(null);
+            renderTime(null);
             renderNetworkOffline();
         } finally {
             statusInFlight = false;
