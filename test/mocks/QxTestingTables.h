@@ -83,6 +83,24 @@ static const QxTesting MUSTEK_TESTING[] = {
     { nullptr, nullptr, 0 }
 };
 
+// voltronic_qs_hex_testing[] (TESTING build of the voltronic-qs-hex subdriver):
+// blazer-claim-light with QS, then the blazer-common command set
+static const QxTesting VOLTRONIC_QS_HEX_TESTING[] = {
+    { "QS\r", "(215.0 195.0 230.0 014 49.0 22.7 30.0 00000000\r", -1 },
+    { "F\r", "#230.0 000 024.0 50.0\r", -1 },
+    { "I\r", "#NOT_A_LIVE_UPS  TESTING    TESTING   \r", -1 },
+    { "Q\r", "", -1 },
+    { "S03\r", "", -1 },
+    { "C\r", "", -1 },
+    { "S02R0005\r", "", -1 },
+    { "S.5R0000\r", "", -1 },
+    { "T04\r", "", -1 },
+    { "TL\r", "", -1 },
+    { "T\r", "", -1 },
+    { "CT\r", "", -1 },
+    { nullptr, nullptr, 0 }
+};
+
 // megatec_old_testing[], nut_repo/drivers/nutdrv_qx_megatec-old.c:102-116
 static const QxTesting MEGATEC_OLD_TESTING[] = {
     { "D\r", "(215.0 195.0 230.0 014 49.0 22.7 30.0 00000000\r", -1 },

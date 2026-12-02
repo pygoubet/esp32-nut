@@ -507,6 +507,7 @@ static std::string joined(const std::vector<std::string>& v) {
 }
 
 static const QxTesting* testingOf(const QxSubdriver* sub) {
+    if (sub == &QX_VOLTRONIC_QS_HEX) return VOLTRONIC_QS_HEX_TESTING;
     if (sub == &QX_MUSTEK) return MUSTEK_TESTING;
     if (sub == &QX_MEGATEC_OLD) return MEGATEC_OLD_TESTING;
     if (sub == &QX_MEGATEC) return MEGATEC_TESTING;
@@ -532,7 +533,7 @@ void test_commands_of_every_ported_protocol(void) {
         TEST_ASSERT_EQUAL_STRING_MESSAGE(expected, joined(c.names()).c_str(), (*s)->name);
         c.checkNoHid();
     }
-    TEST_ASSERT_EQUAL(7, n);
+    TEST_ASSERT_EQUAL(8, n);
 }
 
 void test_commands_of_the_fallbacks(void) {
