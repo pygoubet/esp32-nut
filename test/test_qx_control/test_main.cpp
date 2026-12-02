@@ -521,12 +521,12 @@ static const QxTesting* testingOf(const QxSubdriver* sub) {
 
 void test_commands_of_every_ported_protocol(void) {
     // The ten blazer-common commands of every ported table plus shutdown.default, in the order
-    // of the UpsCommands.h catalog. Voltronic-QS-Hex has no test.battery.* rows, so QxControl
-    // offers its six instant commands plus shutdown.default (appended with shutdown.return).
+    // of the UpsCommands.h catalog. Voltronic-QS-Hex has no test.battery.* rows or ups.delay.*
+    // rows, so QxControl offers its six instant commands.
     const char* expectedCommon = "beeper.toggle,test.battery.start,test.battery.start.quick,test.battery.start.deep,"
                                  "test.battery.stop,load.off,load.on,shutdown.return,shutdown.stayoff,shutdown.stop,"
                                  "shutdown.default";
-    const char* expectedHex = "beeper.toggle,load.off,load.on,shutdown.return,shutdown.stayoff,shutdown.stop,shutdown.default";
+    const char* expectedHex = "beeper.toggle,load.off,load.on,shutdown.return,shutdown.stayoff,shutdown.stop";
     int n = 0;
     for (const QxSubdriver* const* s = QX_SUBDRIVER_LIST; *s; s++, n++) {
         const QxTesting* table = testingOf(*s);
