@@ -105,10 +105,10 @@ static int qsHexProcessHex(QxEngine& qx, const QxItem& item, char* value, size_t
 static int voltronicQsHexProtocol(QxEngine& qx, const QxItem& item, char* value, size_t valuelen) {
     (void)item;
     const char* val = qx.value();
-    if (!val || (strcmp(val, "P") != 0 && strcmp(val, "T") != 0)) {
+    if (!val || ((val[0] != 'P' && val[0] != 'T') || (val[1] != '\0' && val[1] != '\r'))) {
         return -1;
     }
-    snprintf(value, valuelen, "%s", val);
+    snprintf(value, valuelen, "%c", val[0]);
     return 0;
 }
 
