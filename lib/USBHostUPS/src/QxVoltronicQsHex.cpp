@@ -114,9 +114,9 @@ static int voltronicQsHexProtocol(QxEngine& qx, const QxItem& item, char* value,
 
 static bool voltronicQsHexClaim(QxEngine& qx) {
     int item = qx.findNutInfo("ups.firmware.aux", 0, 0);
-    if (item < 0) return false;
-    if (qx.process(item)) return false;
-    if (qx.infovalSet(item) != 1) return false;
+    if (item >= 0 && qx.process(item) == 0) {
+        qx.infovalSet(item);
+    }
 
     if (!blazerClaimLight(qx)) {
         qx.delinfo("ups.firmware.aux");
