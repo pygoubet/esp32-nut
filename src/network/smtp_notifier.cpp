@@ -12,33 +12,43 @@ void SmtpNotifier::sendAsync(const NotificationsSettings& s, const String& subje
     auto* p = new SmtpPayload{s, subject, body};
     if (xTaskCreate([](void* arg) {
         auto* q = static_cast<SmtpPayload*>(arg);
-        SMTPSession smtp;
-        Session_Config config;
-        config.server.host_name = q->s.smtp_server.c_str();
-        config.server.port = q->s.smtp_port;
-        config.login.email = q->s.smtp_username.c_str();
-        config.login.password = q->s.smtp_password.c_str();
-        config.secure.startTLS = q->s.smtp_tls;
-        SMTP_Message message;
-        message.sender.name = "ESP32-NUT";
-        message.sender.email = q->s.smtp_email_from.c_str();
-        message.subject = q->subject.c_str();
-        message.addRecipient("Recipient", q->s.smtp_email_to.c_str());
-        message.text.content = q->body.c_str();
-        message.text.charSet = "utf-8";
-
         bool sent = false;
-        if (smtp.connect(&config)) {
-            sent = MailClient.sendMail(&smtp, &message) && smtp.status().success();
-            smtp.closeSession();
+        int error_code = 0;
+        String reason;
+        {
+            // FreeRTOS self-deletion does not unwind C++ stack objects. Keep the SMTP objects
+            // in an inner scope so their destructors release the TLS client and message before
+            // this task deletes itself.
+            SMTPSession smtp;
+            Session_Config config;
+            config.server.host_name = q->s.smtp_server.c_str();
+            config.server.port = q->s.smtp_port;
+            config.login.email = q->s.smtp_username.c_str();
+            config.login.password = q->s.smtp_password.c_str();
+            config.secure.startTLS = q->s.smtp_tls;
+            SMTP_Message message;
+            message.sender.name = "ESP32-NUT";
+            message.sender.email = q->s.smtp_email_from.c_str();
+            message.subject = q->subject.c_str();
+            message.addRecipient("Recipient", q->s.smtp_email_to.c_str());
+            message.text.content = q->body.c_str();
+            message.text.charSet = "utf-8";
+
+            if (smtp.connect(&config)) {
+                sent = MailClient.sendMail(&smtp, &message) && smtp.status().success();
+                smtp.closeSession();
+            }
+            if (!sent) {
+                error_code = smtp.errorCode();
+                reason = smtp.errorReason();
+            }
         }
         if (sent) {
             AppLogger::log("INFO", "[SMTP] Notification sent: '%s' to %s", q->subject.c_str(),
                            q->s.smtp_email_to.c_str());
         } else {
-            String reason = smtp.errorReason();
             AppLogger::log("WARN", "[SMTP] Notification '%s' failed (code %d): %s", q->subject.c_str(),
-                           smtp.errorCode(), reason.length() > 0 ? reason.c_str() : "no details");
+                           error_code, reason.length() > 0 ? reason.c_str() : "no details");
         }
         delete q;
         vTaskDelete(nullptr);
