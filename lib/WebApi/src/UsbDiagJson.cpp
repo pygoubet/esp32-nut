@@ -346,6 +346,14 @@ void memorySection(ChunkWriter& w, const MemDiagData& m) {
     key(w, 2, "heap_min_free", false);      num(w, m.heap_min_free);
     key(w, 2, "heap_largest_block", false); num(w, m.heap_largest_block);
     key(w, 2, "heap_total", false);         num(w, m.heap_total);
+    key(w, 2, "heap_internal_free", false); num(w, m.heap_internal_free);
+    key(w, 2, "heap_internal_min_free", false); num(w, m.heap_internal_min_free);
+    key(w, 2, "heap_internal_largest_block", false); num(w, m.heap_internal_largest_block);
+    key(w, 2, "heap_internal_total", false); num(w, m.heap_internal_total);
+    key(w, 2, "heap_psram_free", false); num(w, m.heap_psram_free);
+    key(w, 2, "heap_psram_min_free", false); num(w, m.heap_psram_min_free);
+    key(w, 2, "heap_psram_largest_block", false); num(w, m.heap_psram_largest_block);
+    key(w, 2, "heap_psram_total", false); num(w, m.heap_psram_total);
     key(w, 2, "alloc_failed", false);
     w.write('{');
     key(w, 3, "count", true);               num(w, m.current.count);

@@ -88,6 +88,14 @@ void snapshot(MemDiagData& out) {
     out.heap_min_free = (uint32_t)esp_get_minimum_free_heap_size();
     out.heap_largest_block = (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
     out.heap_total = (uint32_t)heap_caps_get_total_size(MALLOC_CAP_8BIT);
+    out.heap_internal_free = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    out.heap_internal_min_free = (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    out.heap_internal_largest_block = (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    out.heap_internal_total = (uint32_t)heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    out.heap_psram_free = (uint32_t)heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    out.heap_psram_min_free = (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    out.heap_psram_largest_block = (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    out.heap_psram_total = (uint32_t)heap_caps_get_total_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     copyCurrent(out.current);
     out.current.task[ALLOC_FAIL_TASK_LEN - 1] = '\0';
     out.has_previous = s_has_prev;

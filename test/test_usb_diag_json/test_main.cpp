@@ -826,6 +826,14 @@ static MemDiagData memData() {
     m.heap_min_free = 118200;
     m.heap_largest_block = 65524;
     m.heap_total = 302000;
+    m.heap_internal_free = 52000;
+    m.heap_internal_min_free = 41000;
+    m.heap_internal_largest_block = 32000;
+    m.heap_internal_total = 327680;
+    m.heap_psram_free = 7790000;
+    m.heap_psram_min_free = 7700000;
+    m.heap_psram_largest_block = 7500000;
+    m.heap_psram_total = 8388608;
     alloc_fail_note(&m.current, 8388608, 0x1800, "loopTask", 70);
     alloc_fail_note(&m.current, 8388608, 0x1800, "loopTask", 80);
     m.has_previous = true;
@@ -882,6 +890,10 @@ void test_memory_section_layout(void) {
     TEST_ASSERT_TRUE_MESSAGE(got.find(
         "  \"memory\": {\r\n    \"heap_free\": 129900,\r\n    \"heap_min_free\": 118200,\r\n"
         "    \"heap_largest_block\": 65524,\r\n    \"heap_total\": 302000,\r\n"
+        "    \"heap_internal_free\": 52000,\r\n    \"heap_internal_min_free\": 41000,\r\n"
+        "    \"heap_internal_largest_block\": 32000,\r\n    \"heap_internal_total\": 327680,\r\n"
+        "    \"heap_psram_free\": 7790000,\r\n    \"heap_psram_min_free\": 7700000,\r\n"
+        "    \"heap_psram_largest_block\": 7500000,\r\n    \"heap_psram_total\": 8388608,\r\n"
         "    \"alloc_failed\": {\r\n      \"count\": 0\r\n    }\r\n  },\r\n  \"scenarios\"") != std::string::npos,
         "memory object layout without failures");
 }

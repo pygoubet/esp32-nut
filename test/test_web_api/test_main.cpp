@@ -3025,12 +3025,28 @@ void test_mem_diag_json_without_failures(void) {
     m.heap_min_free = 118200;
     m.heap_largest_block = 65524;
     m.heap_total = 302000;
+    m.heap_internal_free = 52000;
+    m.heap_internal_min_free = 41000;
+    m.heap_internal_largest_block = 32000;
+    m.heap_internal_total = 327680;
+    m.heap_psram_free = 7790000;
+    m.heap_psram_min_free = 7700000;
+    m.heap_psram_largest_block = 7500000;
+    m.heap_psram_total = 8388608;
     JsonDocument doc;
     WebApiJson::memDiagJson(doc.to<JsonObject>(), m);
     TEST_ASSERT_EQUAL_UINT32(129900, doc["heap_free"].as<uint32_t>());
     TEST_ASSERT_EQUAL_UINT32(118200, doc["heap_min_free"].as<uint32_t>());
     TEST_ASSERT_EQUAL_UINT32(65524, doc["heap_largest_block"].as<uint32_t>());
     TEST_ASSERT_EQUAL_UINT32(302000, doc["heap_total"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(52000, doc["heap_internal_free"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(41000, doc["heap_internal_min_free"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(32000, doc["heap_internal_largest_block"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(327680, doc["heap_internal_total"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(7790000, doc["heap_psram_free"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(7700000, doc["heap_psram_min_free"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(7500000, doc["heap_psram_largest_block"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(8388608, doc["heap_psram_total"].as<uint32_t>());
     TEST_ASSERT_EQUAL(1, doc["alloc_failed"].as<JsonObject>().size());
     TEST_ASSERT_EQUAL_UINT32(0, doc["alloc_failed"]["count"].as<uint32_t>());
 }

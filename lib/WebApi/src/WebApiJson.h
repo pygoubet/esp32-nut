@@ -259,7 +259,7 @@ public:
     // minimum free stack since the task started; a task that does not exist is left out
     static void taskStacksJson(JsonObject out, const TaskStackReading* r, size_t n);
     // Heap figures and failed allocations (US-156), written into the "diagnostics" object of
-    // /api/system-status: heap_free, heap_min_free, heap_largest_block, heap_total and
+    // /api/system-status: aggregate, internal-RAM and PSRAM heap figures plus
     // "alloc_failed" {count, last?, previous_boot?}. Same keys as the "memory" object of the
     // USB export (UsbDiagJson)
     static void memDiagJson(JsonObject out, const MemDiagData& m);

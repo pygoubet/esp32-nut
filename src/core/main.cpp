@@ -163,11 +163,18 @@ static void logStackAndHeap(uint32_t now) {
         TaskStackProbe::logReadings("60 s", r);
         stack_log_policy.written(r, now);
     }
-    const uint32_t min_free = esp_get_minimum_free_heap_size();
+    // Internal RAM is the constrained pool; use its watermark to trigger diagnostic updates.
+    const uint32_t min_free = (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
     if (heap_log_policy.due(min_free, now)) {
-        AppLogger::log("INFO", "[DIAG] Heap: free %u, min free %u, largest block %u bytes",
+        AppLogger::log("INFO", "[DIAG] Heap: free %u, min free %u, largest %u; internal free %u, min free %u, largest %u; PSRAM free %u, min free %u, largest %u bytes",
                        (unsigned)esp_get_free_heap_size(), (unsigned)min_free,
-                       (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+                       (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+                       (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+                       (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+                       (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+                       (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT),
+                       (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT),
+                       (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
         heap_log_policy.written(min_free, now);
     }
 }

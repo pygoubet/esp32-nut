@@ -1191,6 +1191,14 @@ void WebApiJson::memDiagJson(JsonObject out, const MemDiagData& m) {
     out["heap_min_free"] = m.heap_min_free;
     out["heap_largest_block"] = m.heap_largest_block;
     out["heap_total"] = m.heap_total;
+    out["heap_internal_free"] = m.heap_internal_free;
+    out["heap_internal_min_free"] = m.heap_internal_min_free;
+    out["heap_internal_largest_block"] = m.heap_internal_largest_block;
+    out["heap_internal_total"] = m.heap_internal_total;
+    out["heap_psram_free"] = m.heap_psram_free;
+    out["heap_psram_min_free"] = m.heap_psram_min_free;
+    out["heap_psram_largest_block"] = m.heap_psram_largest_block;
+    out["heap_psram_total"] = m.heap_psram_total;
     JsonObject failed = out["alloc_failed"].to<JsonObject>();
     failed["count"] = m.current.count;
     if (m.current.count > 0) allocFailLastJson(failed["last"].to<JsonObject>(), m.current);
