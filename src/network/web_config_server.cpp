@@ -6,8 +6,10 @@
 #include "UpsCommands.h"
 #include "BoardTime.h"
 #include "network/web_config_server.h"
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include "network/notifications_notifier.h"
 #include "network/smtp_notifier.h"
+#endif
 #include <ArduinoJson.h>
 #include "core/app_logger.h"
 #include "core/crash_diag.h"
@@ -16,7 +18,11 @@
 #include "core/log_dispatcher.h"
 #include "LogSince.h"
 #include "core/chip_temp_sampler.h"
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include "network/web_assets.h"
+#else
+#include "network/web_assets_no_psram.h"
+#endif
 #include <Update.h>
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
@@ -108,7 +114,11 @@ void WebConfigServer::begin(bool isAPMode) {
         server.sendHeader("Pragma", "no-cache");
         server.sendHeader("Expires", "-1");
         server.sendHeader("Content-Encoding", "gzip");
+#ifdef NUT_NOTIFICATIONS_ENABLED
         server.send_P(200, "text/html", (const char*)web_asset_index_inlined_html, web_asset_index_inlined_html_len);
+#else
+        server.send_P(200, "text/html", (const char*)web_asset_index_inlined_no_psram_html, web_asset_index_inlined_no_psram_html_len);
+#endif
     }));
 
     server.on("/index.html", HTTP_GET, guarded([this]() {
@@ -150,9 +160,11 @@ void WebConfigServer::begin(bool isAPMode) {
     server.on("/api/logging", HTTP_POST, guarded([this]() { handleSetLogging(); }));
     server.on("/api/time", HTTP_GET, guarded([this]() { handleGetTime(); }));
     server.on("/api/time", HTTP_POST, guarded([this]() { handleSetTime(); }));
+#ifdef NUT_NOTIFICATIONS_ENABLED
     server.on("/api/notifications", HTTP_GET, guarded([this]() { handleGetNotifications(); }));
     server.on("/api/notifications", HTTP_POST, guarded([this]() { handleSetNotifications(); }));
     server.on("/api/notifications/smtptest", HTTP_POST, guarded([this]() { handleNotificationsTestSmtp(); }));
+#endif
     server.on("/api/logs", HTTP_GET, guarded([this]() { handleLogs(); }));
     server.on("/api/config", HTTP_GET, guarded([this]() { handleGetConfig(); }));
     server.on("/api/ups-vars", HTTP_GET, guarded([this]() { handleUpsVars(); }));
@@ -781,6 +793,7 @@ void WebConfigServer::handleSetTime() {
     server.send(200, "application/json", "{\"success\":true}");
 }
 
+#ifdef NUT_NOTIFICATIONS_ENABLED
 void WebConfigServer::handleGetNotifications() {
     NotificationsSettings s = notifications_settings_store.load();
     JsonDocument doc;
@@ -844,6 +857,7 @@ void WebConfigServer::handleNotificationsTestSmtp() {
     SmtpNotifier::sendAsync(s, "ESP32-NUT SMTP Test Email", "This is a test email from ESP32-NUT.");
     server.send(202, "application/json", "{\"success\":true}");
 }
+#endif // NUT_NOTIFICATIONS_ENABLED
 
 void WebConfigServer::openRecoveryWindow(uint32_t now) {
     recovery.open(now);
@@ -1191,7 +1205,11 @@ void WebConfigServer::handleOTAPage() {
     sendSessionRenewal();
     server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     server.sendHeader("Content-Encoding", "gzip");
+#ifdef NUT_NOTIFICATIONS_ENABLED
     server.send_P(200, "text/html", (const char*)web_asset_update_inlined_html, web_asset_update_inlined_html_len);
+#else
+    server.send_P(200, "text/html", (const char*)web_asset_update_inlined_no_psram_html, web_asset_update_inlined_no_psram_html_len);
+#endif
 }
 
 void WebConfigServer::handleOTAUpload() {
@@ -1333,7 +1351,11 @@ void WebConfigServer::handleLoginPage() {
     server.sendHeader("Pragma", "no-cache");
     server.sendHeader("Expires", "-1");
     server.sendHeader("Content-Encoding", "gzip");
+#ifdef NUT_NOTIFICATIONS_ENABLED
     server.send_P(200, "text/html", (const char*)web_asset_login_inlined_html, web_asset_login_inlined_html_len);
+#else
+    server.send_P(200, "text/html", (const char*)web_asset_login_inlined_no_psram_html, web_asset_login_inlined_no_psram_html_len);
+#endif
 }
 
 void WebConfigServer::handleAuthLogin() {

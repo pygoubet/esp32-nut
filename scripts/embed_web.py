@@ -1,16 +1,29 @@
-import os
-import glob
 import gzip
+import os
 import subprocess
+import sys
 
-def run_inline_script():
-    # Run inline scripts first
-    subprocess.run(["python", "scripts/inline_web.py"], check=True)
-    subprocess.run(["python", "scripts/inline_update.py"], check=True)
+PYTHON = sys.executable
 
-def embed_files():
+
+def is_no_psram_build():
+    try:
+        Import("env")  # noqa: F821 - available when PlatformIO executes this as a pre-script
+        return env["PIOENV"] == "esp32-s3-no-psram"  # noqa: F821
+    except Exception:
+        return False
+
+
+def run_inline_script(no_psram):
+    # Run inline scripts first; each script has a standalone-friendly fallback argument.
+    feature_args = ["--no-psram"] if no_psram else []
+    subprocess.run([PYTHON, "scripts/inline_web.py", *feature_args], check=True)
+    subprocess.run([PYTHON, "scripts/inline_update.py", *feature_args], check=True)
+
+def embed_files(no_psram):
     data_dir = "data/www"
-    out_file = "include/network/web_assets.h"
+    suffix = "_no_psram" if no_psram else ""
+    out_file = f"include/network/web_assets{suffix}.h"
     
     if not os.path.exists(data_dir):
         print(f"Directory {data_dir} not found. Skipping web embed.")
@@ -23,9 +36,9 @@ def embed_files():
     
     # We only want to embed these specific files
     target_files = [
-        "index_inlined.html",
-        "update_inlined.html",
-        "login_inlined.html"
+        f"index_inlined{suffix}.html",
+        f"update_inlined{suffix}.html",
+        f"login_inlined{suffix}.html"
     ]
     
     files = [os.path.join(data_dir, f) for f in target_files if os.path.exists(os.path.join(data_dir, f))]
@@ -39,7 +52,7 @@ def embed_files():
             hasher.update(content)
             
     current_hash = hasher.hexdigest()
-    hash_file = "include/network/.web_assets.hash"
+    hash_file = f"include/network/.web_assets{suffix}.hash"
     
     if os.path.exists(hash_file) and os.path.exists(out_file):
         with open(hash_file, "r") as hf:
@@ -48,8 +61,9 @@ def embed_files():
                 return
 
     with open(out_file, "w") as f:
-        f.write("#ifndef WEB_ASSETS_H\n")
-        f.write("#define WEB_ASSETS_H\n\n")
+        guard = "WEB_ASSETS_NO_PSRAM_H" if no_psram else "WEB_ASSETS_H"
+        f.write(f"#ifndef {guard}\n")
+        f.write(f"#define {guard}\n\n")
         f.write("#include <Arduino.h>\n\n")
         
         for filepath in files:
@@ -71,11 +85,12 @@ def embed_files():
             f.write("};\n")
             f.write(f"const size_t {var_name}_len = {len(compressed)};\n\n")
 
-        f.write("#endif // WEB_ASSETS_H\n")
+        f.write(f"#endif // {guard}\n")
         
     with open(hash_file, "w") as hf:
         hf.write(current_hash)
 
 if __name__ == "__main__":
-    run_inline_script()
-    embed_files()
+    no_psram = is_no_psram_build() or "--no-psram" in sys.argv[1:]
+    run_inline_script(no_psram)
+    embed_files(no_psram)

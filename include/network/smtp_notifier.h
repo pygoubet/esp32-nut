@@ -1,3 +1,7 @@
 #pragma once
+#include "core/notifications_enabled.h"
+
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include "core/notifications_settings_store.h"
 class SmtpNotifier { public: static void sendAsync(const NotificationsSettings&, const String&, const String&); };
+#endif

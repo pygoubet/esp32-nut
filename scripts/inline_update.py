@@ -1,6 +1,10 @@
 import os
+import sys
 
-def inline_update():
+from inline_web import strip_notifications
+
+
+def inline_update(no_psram=False):
     data_dir = "data/www"
     update_file = os.path.join(data_dir, "update.html")
     
@@ -10,6 +14,8 @@ def inline_update():
         
     with open(update_file, "r", encoding="utf-8") as f:
         html = f.read()
+    if no_psram:
+        html = strip_notifications(html)
         
     # Read bundle.css and shared_ota.css
     css_content = ""
@@ -17,7 +23,10 @@ def inline_update():
         path = os.path.join(data_dir, css)
         if os.path.exists(path):
             with open(path, "r", encoding="utf-8") as f:
-                css_content += f.read() + "\n"
+                css = f.read()
+                if no_psram:
+                    css = strip_notifications(css)
+                css_content += css + "\n"
 
     # Read fflate.min.js
     fflate_content = ""
@@ -39,11 +48,12 @@ def inline_update():
     html = html.replace('<script src="fflate.min.js?v=1.1.1"></script>', f'<script>{fflate_content}</script>')
     html = html.replace('<script src="release_check.js?v=1.2.0"></script>', f'<script>{release_check}</script>')
     
-    out_file = os.path.join(data_dir, "update_inlined.html")
+    suffix = "_no_psram" if no_psram else ""
+    out_file = os.path.join(data_dir, f"update_inlined{suffix}.html")
     with open(out_file, "w", encoding="utf-8") as f:
         f.write(html)
         
     print(f"Successfully created {out_file} (size: {len(html)} bytes)")
 
 if __name__ == "__main__":
-    inline_update()
+    inline_update("--no-psram" in sys.argv[1:])

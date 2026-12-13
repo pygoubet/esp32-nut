@@ -1,4 +1,5 @@
 #include "core/main.h"
+#include "core/notifications_enabled.h"
 #include "USBHostUPS.h"
 #include "network/web_config_server.h"
 #include "core/app_logger.h"
@@ -29,9 +30,11 @@
 #include "network/syslog_output.h"
 #include "network/ntp_clock.h"
 #include "core/time_settings_store.h"
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include "core/notifications_settings_store.h"
 #include "core/on_battery_reminder.h"
 #include "network/smtp_notifier.h"
+#endif
 
 USBHostUPS usb_ups;
 ConfigManager config_mgr;
@@ -65,7 +68,9 @@ static LogDispatcher log_dispatcher;
 static UpdateSettings update_settings;
 static SyslogOutput syslog_output;
 static LogSettingsStore log_settings_store;
+#ifdef NUT_NOTIFICATIONS_ENABLED
 static NotificationsSettingsStore notifications_settings_store;
+#endif
 
 // Network time and time zone of Board Settings (US-117, ADR 0009), NVS "time"
 static TimeSettingsStore time_settings_store;
@@ -493,6 +498,7 @@ void loop() {
     MemDiag::loop(now);
     ntp_clock.poll(now);
 
+#ifdef NUT_NOTIFICATIONS_ENABLED
     static NotificationsSettings notification_settings = notifications_settings_store.load();
     static uint32_t notification_settings_loaded_at = 0;
     if (now - notification_settings_loaded_at >= 1000) {
@@ -554,6 +560,7 @@ void loop() {
         // Do not count time while UPS state is unavailable or stale as battery runtime.
         on_battery_reminder.due(false, notification_settings.on_battery_reminder_minutes, millis());
     }
+#endif // NUT_NOTIFICATIONS_ENABLED
 
     // Before the early return for an invalid config (the timer is disabled there anyway)
     if (ap_timeout.isEnabled()) {

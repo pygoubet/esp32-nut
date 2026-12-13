@@ -1,3 +1,5 @@
+#include "core/notifications_enabled.h"
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include <NetworkClient.h>
 #include <ESP_SSLClient.h>
 #include <mutex>
@@ -119,3 +121,4 @@ void SmtpNotifier::sendAsync(const NotificationsSettings& settings, const String
         delete payload;
     }
 }
+#endif // NUT_NOTIFICATIONS_ENABLED

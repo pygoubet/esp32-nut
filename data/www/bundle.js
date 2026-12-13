@@ -5289,6 +5289,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, TIME_POLL_MS);
     }
 
+    // NUT_NOTIFICATIONS_BEGIN
     // Notifications settings and SMTP test email
     const notificationsSection = document.getElementById('content-notifications');
     if (notificationsSection) {
@@ -5469,6 +5470,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (activeTab && activeTab.getAttribute('data-target') === 'notifications') loadNotifications();
         }
     }
+    // NUT_NOTIFICATIONS_END
 
     // US-061 Log out (this session) and US-062 Log out of all devices: same
     // flow, different endpoint. Both buttons live in the session row, so they

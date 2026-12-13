@@ -1965,9 +1965,11 @@ input[readonly] {
     align-items: center;
     gap: 0.5rem;
 }
+/* NUT_NOTIFICATIONS_BEGIN */
 #notifications-on-battery-reminder {
     width: 7rem;
 }
+/* NUT_NOTIFICATIONS_END */
 
 /* Wrapper for text input / select: holds the length counter or the chevron */
 .set-field {
@@ -3454,6 +3456,7 @@ body.auth-page {
 .rlog-form { display: flex; flex-direction: column; gap: 1rem; }
 .rlog-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.25rem; }
 .rlog-fields .wide { grid-column: span 3; }
+/* NUT_NOTIFICATIONS_BEGIN */
 .smtp-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .smtp-server-field { grid-column: span 2; }
 .smtp-fields > .form-group:nth-child(4),
@@ -3463,19 +3466,23 @@ body.auth-page {
 #notifications-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 #notifications-status { display: flex; margin-top: 0.5rem; min-width: 0; white-space: normal; }
 #notifications-status:empty { display: none; }
+/* NUT_NOTIFICATIONS_END */
 /* US-117: server and time zone, half each */
 .time-fields .form-group { grid-column: span 2; }
 .rlog-form .form-actions { display: flex; align-items: center; gap: 1rem; }
 .rlog-form .cmd-result { min-width: 0; white-space: normal; justify-content: flex-start; }
 @media (max-width: 1180px) {
     .rlog-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* NUT_NOTIFICATIONS_BEGIN */
     .smtp-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+    /* NUT_NOTIFICATIONS_END */
     .rlog-fields .wide { grid-column: auto; }
     .time-fields .form-group { grid-column: span 1; }
 }
 @media (max-width: 768px) {
     .logs-status > * { flex: 1 1 auto; }
     .rlog-fields { grid-template-columns: 1fr; }
+    /* NUT_NOTIFICATIONS_BEGIN */
     .smtp-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .smtp-server-field { grid-column: span 2; }
     .smtp-fields > .form-group:nth-child(4),
@@ -3484,6 +3491,7 @@ body.auth-page {
     .smtp-fields > .form-group:nth-child(7) { grid-column: span 1; }
     #notifications-actions { flex-direction: row; align-items: center; }
     #notifications-actions .btn { width: auto; }
+    /* NUT_NOTIFICATIONS_END */
     .rlog-form .form-actions { flex-direction: column; align-items: stretch; }
     .rlog-form .form-actions .btn { justify-content: center; }
 }
@@ -4113,6 +4121,7 @@ body.auth-page {
                         </svg>
                         Web Login
                     </button>
+                    <!-- NUT_NOTIFICATIONS_BEGIN -->
                     <button class="tab" data-target="notifications">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -4120,6 +4129,7 @@ body.auth-page {
                         </svg>
                         Notifications
                     </button>
+                    <!-- NUT_NOTIFICATIONS_END -->
                     <button class="tab" data-target="logs">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M4 6h16M4 12h16M4 18h16" />
@@ -5616,6 +5626,7 @@ body.auth-page {
                 </div>
             </div>
 
+            <!-- NUT_NOTIFICATIONS_BEGIN -->
             <div class="tab-content" id="content-notifications">
                 <div class="panel config-panel events-panel">
                     <div class="panel-header">
@@ -5741,6 +5752,7 @@ body.auth-page {
                 </div>
                 <span class="cmd-result" id="notifications-status" aria-live="polite"></span>
             </div>
+            <!-- NUT_NOTIFICATIONS_END -->
 
             <div class="tab-content" id="content-logs">
                 <div class="panel">
@@ -11463,6 +11475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, TIME_POLL_MS);
     }
 
+    // NUT_NOTIFICATIONS_BEGIN
     // Notifications settings and SMTP test email
     const notificationsSection = document.getElementById('content-notifications');
     if (notificationsSection) {
@@ -11643,6 +11656,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (activeTab && activeTab.getAttribute('data-target') === 'notifications') loadNotifications();
         }
     }
+    // NUT_NOTIFICATIONS_END
 
     // US-061 Log out (this session) and US-062 Log out of all devices: same
     // flow, different endpoint. Both buttons live in the session row, so they

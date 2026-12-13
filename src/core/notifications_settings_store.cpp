@@ -1,4 +1,5 @@
 #include "core/notifications_settings_store.h"
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include <Preferences.h>
 static constexpr const char* NVS_NS = "notifications";
 
@@ -41,3 +42,4 @@ bool NotificationsSettingsStore::save(const NotificationsSettings& s) {
     p.end();
     return true;
 }
+#endif // NUT_NOTIFICATIONS_ENABLED

@@ -1,6 +1,9 @@
 #ifndef CORE_NOTIFICATIONS_SETTINGS_STORE_H
 #define CORE_NOTIFICATIONS_SETTINGS_STORE_H
 
+#include "core/notifications_enabled.h"
+
+#ifdef NUT_NOTIFICATIONS_ENABLED
 #include <Arduino.h>
 
 struct NotificationsSettings {
@@ -23,5 +26,6 @@ public:
     NotificationsSettings load();
     bool save(const NotificationsSettings& settings);
 };
+#endif // NUT_NOTIFICATIONS_ENABLED
 
 #endif // CORE_NOTIFICATIONS_SETTINGS_STORE_H
